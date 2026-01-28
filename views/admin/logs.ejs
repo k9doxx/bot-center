@@ -1,0 +1,83 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Logs - BotCenter</title>
+    <link rel="stylesheet" href="/css/style.css">
+    <link rel="stylesheet" href="/css/admin.css">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+</head>
+<body class="admin-body">
+    <aside class="sidebar">
+        <div class="sidebar-header">
+            <i class="fas fa-robot"></i>
+            <span>BotCenter</span>
+        </div>
+        
+        <nav class="sidebar-nav">
+            <a href="/admin" class="nav-item">
+                <i class="fas fa-home"></i> Dashboard
+            </a>
+            <a href="/admin/bots" class="nav-item">
+                <i class="fas fa-robot"></i> Bots
+            </a>
+            <% if (user && user.role === 'admin') { %>
+            <a href="/admin/users" class="nav-item">
+                <i class="fas fa-users"></i> Usuários
+            </a>
+            <% } %>
+            <a href="/admin/logs" class="nav-item active">
+                <i class="fas fa-history"></i> Logs
+            </a>
+        </nav>
+        
+        <div class="sidebar-footer">
+            <div class="user-info">
+                <i class="fas fa-user-circle"></i>
+                <span><%= user.nome %></span>
+            </div>
+            <a href="/auth/logout" class="logout-btn">
+                <i class="fas fa-sign-out-alt"></i>
+            </a>
+        </div>
+    </aside>
+
+    <main class="main-content">
+        <header class="top-bar">
+            <h1>Logs de Atividade</h1>
+        </header>
+
+        <div class="dashboard-card">
+            <div class="card-body">
+                <% if (logs.length === 0) { %>
+                <p class="empty-state">Nenhum log registrado</p>
+                <% } else { %>
+                <table class="table">
+                    <thead>
+                        <tr>
+                            <th>Tipo</th>
+                            <th>Usuário</th>
+                            <th>Detalhes</th>
+                            <th>Data/Hora</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        <% logs.forEach(log => { %>
+                        <tr>
+                            <td><span class="badge"><%= log.tipo %></span></td>
+                            <td><%= log.usuario %></td>
+                            <td><%= log.detalhes || '-' %></td>
+                            <td><%= new Date(log.data).toLocaleString('pt-BR') %></td>
+                        </tr>
+                        <% }) %>
+                    </tbody>
+                </table>
+                <% } %>
+            </div>
+        </div>
+    </main>
+
+    <script src="/js/admin.js"></script>
+</body>
+</html>

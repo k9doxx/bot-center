@@ -1,0 +1,182 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Dashboard - BotCenter</title>
+    <link rel="stylesheet" href="/css/style.css">
+    <link rel="stylesheet" href="/css/admin.css">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+</head>
+<body class="admin-body">
+    <!-- Sidebar -->
+    <aside class="sidebar">
+        <div class="sidebar-header">
+            <i class="fas fa-robot"></i>
+            <span>BotCenter</span>
+        </div>
+        
+        <nav class="sidebar-nav">
+            <a href="/admin" class="nav-item active">
+                <i class="fas fa-home"></i> Dashboard
+            </a>
+            <a href="/admin/bots" class="nav-item">
+                <i class="fas fa-robot"></i> Bots
+            </a>
+            <% if (user && user.role === 'admin') { %>
+            <a href="/admin/users" class="nav-item">
+                <i class="fas fa-users"></i> Usuários
+            </a>
+            <% } %>
+            <a href="/admin/logs" class="nav-item">
+                <i class="fas fa-history"></i> Logs
+            </a>
+        </nav>
+        
+        <div class="sidebar-footer">
+            <div class="user-info">
+                <i class="fas fa-user-circle"></i>
+                <span><%= user.nome %></span>
+            </div>
+            <a href="/auth/logout" class="logout-btn">
+                <i class="fas fa-sign-out-alt"></i>
+            </a>
+        </div>
+    </aside>
+
+    <!-- Main Content -->
+    <main class="main-content">
+        <header class="top-bar">
+            <h1>Dashboard</h1>
+            <div class="top-bar-actions">
+                <a href="/" target="_blank" class="btn btn-outline btn-sm">
+                    <i class="fas fa-external-link-alt"></i> Ver Site
+                </a>
+            </div>
+        </header>
+
+        <!-- Stats Cards -->
+        <div class="stats-grid">
+            <div class="stat-card">
+                <div class="stat-icon" style="background: #667eea;">
+                    <i class="fas fa-robot"></i>
+                </div>
+                <div class="stat-info">
+                    <span class="stat-number"><%= stats.totalBots %></span>
+                    <span class="stat-label">Total de Bots</span>
+                </div>
+            </div>
+            
+            <div class="stat-card">
+                <div class="stat-icon" style="background: #25D366;">
+                    <i class="fas fa-check-circle"></i>
+                </div>
+                <div class="stat-info">
+                    <span class="stat-number"><%= stats.botsAtivos %></span>
+                    <span class="stat-label">Bots Ativos</span>
+                </div>
+            </div>
+            
+            <div class="stat-card">
+                <div class="stat-icon" style="background: #0088cc;">
+                    <i class="fas fa-users"></i>
+                </div>
+                <div class="stat-info">
+                    <span class="stat-number"><%= stats.totalUsuarios %></span>
+                    <span class="stat-label">Usuários</span>
+                </div>
+            </div>
+            
+            <div class="stat-card">
+                <div class="stat-icon" style="background: #5865F2;">
+                    <i class="fas fa-comments"></i>
+                </div>
+                <div class="stat-info">
+                    <span class="stat-number"><%= stats.totalMensagens.toLocaleString() %></span>
+                    <span class="stat-label">Mensagens</span>
+                </div>
+            </div>
+        </div>
+
+        <!-- Content Grid -->
+        <div class="dashboard-grid">
+            <!-- Bots Recentes -->
+            <div class="dashboard-card">
+                <div class="card-header">
+                    <h3><i class="fas fa-robot"></i> Bots Recentes</h3>
+                    <a href="/admin/bots" class="btn btn-sm">Ver Todos</a>
+                </div>
+                <div class="card-body">
+                    <table class="table">
+                        <thead>
+                            <tr>
+                                <th>Nome</th>
+                                <th>Plataforma</th>
+                                <th>Status</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            <% bots.forEach(bot => { %>
+                            <tr>
+                                <td><%= bot.nome %></td>
+                                <td>
+                                    <span class="badge badge-<%= bot.plataforma %>">
+                                        <%= bot.plataforma %>
+                                    </span>
+                                </td>
+                                <td>
+                                    <span class="status status-<%= bot.status %>">
+                                        <%= bot.status %>
+                                    </span>
+                                </td>
+                            </tr>
+                            <% }) %>
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+
+            <!-- Logs Recentes -->
+            <div class="dashboard-card">
+                <div class="card-header">
+                    <h3><i class="fas fa-history"></i> Atividade Recente</h3>
+                    <a href="/admin/logs" class="btn btn-sm">Ver Todos</a>
+                </div>
+                <div class="card-body">
+                    <div class="logs-list">
+                        <% if (logs.length === 0) { %>
+                        <p class="empty-state">Nenhuma atividade recente</p>
+                        <% } else { %>
+                            <% logs.slice(0, 5).forEach(log => { %>
+                            <div class="log-item">
+                                <div class="log-icon">
+                                    <% if (log.tipo === 'login') { %>
+                                        <i class="fas fa-sign-in-alt"></i>
+                                    <% } else if (log.tipo.includes('bot')) { %>
+                                        <i class="fas fa-robot"></i>
+                                    <% } else { %>
+                                        <i class="fas fa-info-circle"></i>
+                                    <% } %>
+                                </div>
+                                <div class="log-info">
+                                    <span class="log-type"><%= log.tipo %></span>
+                                    <span class="log-user"><%= log.usuario %></span>
+                                    <% if (log.detalhes) { %>
+                                    <span class="log-details"><%= log.detalhes %></span>
+                                    <% } %>
+                                </div>
+                                <span class="log-time">
+                                    <%= new Date(log.data).toLocaleTimeString('pt-BR') %>
+                                </span>
+                            </div>
+                            <% }) %>
+                        <% } %>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </main>
+
+    <script src="/js/admin.js"></script>
+</body>
+</html>
